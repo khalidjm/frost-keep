@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#22604b"/>
+      <stop offset="1" stop-color="#0e2a22"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffe9a0" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <g fill="#ffffff" opacity=".55">
+    <circle cx="70" cy="90" r="6"/><circle cx="430" cy="70" r="5"/><circle cx="455" cy="200" r="4"/>
+    <circle cx="50" cy="240" r="4"/><circle cx="120" cy="170" r="3"/><circle cx="400" cy="140" r="3"/>
+  </g>
+  <ellipse cx="256" cy="470" rx="300" ry="90" fill="#eef4f8"/>
+  <ellipse cx="256" cy="455" rx="170" ry="26" fill="#d6e1eb"/>
+  <rect x="236" y="380" width="40" height="60" fill="#7a4a24"/>
+  <polygon points="96,400 416,400 256,250" fill="#1f6b4a"/>
+  <polygon points="256,400 416,400 256,250" fill="#28805a"/>
+  <polygon points="126,300 386,300 256,170" fill="#1f6b4a"/>
+  <polygon points="256,300 386,300 256,170" fill="#28805a"/>
+  <polygon points="156,210 356,210 256,100" fill="#1f6b4a"/>
+  <polygon points="256,210 356,210 256,100" fill="#28805a"/>
+  <path d="M96 400 Q118 418 140 400 Q162 418 184 400 Q206 418 228 400 Q250 418 272 400 Q294 418 316 400 Q338 418 360 400 Q382 418 416 400Z" fill="#f4f8fb"/>
+  <path d="M126 300 Q148 316 170 300 Q192 316 214 300 Q236 316 258 300 Q280 316 302 300 Q324 316 346 300 Q366 316 386 300Z" fill="#f4f8fb"/>
+  <path d="M156 210 Q176 224 196 210 Q216 224 236 210 Q256 224 276 210 Q296 224 316 210 Q336 224 356 210Z" fill="#f4f8fb"/>
+  <g>
+    <circle cx="180" cy="365" r="14" fill="#d6344a"/><circle cx="300" cy="375" r="14" fill="#ffcf4a"/>
+    <circle cx="350" cy="350" r="12" fill="#8fd3f4"/><circle cx="235" cy="340" r="12" fill="#8fd3f4"/>
+    <circle cx="200" cy="270" r="12" fill="#ffcf4a"/><circle cx="300" cy="262" r="13" fill="#d6344a"/>
+    <circle cx="250" cy="180" r="11" fill="#d6344a"/>
+  </g>
+  <g fill="#ffffff" opacity=".7">
+    <circle cx="176" cy="361" r="4"/><circle cx="296" cy="371" r="4"/><circle cx="196" cy="266" r="4"/><circle cx="296" cy="258" r="4"/>
+  </g>
+  <circle cx="256" cy="92" r="80" fill="url(#glow)"/>
+  <polygon points="256,42 270,76 307,79 279,103 288,139 256,120 224,139 233,103 205,79 242,76" fill="#ffcf4a"/>
+  <rect x="330" y="410" width="58" height="46" rx="5" fill="#d6344a"/>
+  <rect x="354" y="410" width="10" height="46" fill="#ffcf4a"/>
+  <rect x="330" y="428" width="58" height="10" fill="#ffcf4a"/>
+  <rect x="128" y="418" width="48" height="38" rx="5" fill="#2f8f5b"/>
+  <rect x="148" y="418" width="8" height="38" fill="#f4f8fb"/>
+</svg>
