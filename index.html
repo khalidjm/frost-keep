@@ -80,6 +80,8 @@ svg{display:block}
 .up{background:#2f8f5b;box-shadow:0 3px 0 #1c5c39}
 .up:disabled{background:var(--pine2);box-shadow:none;opacity:.6}
 .sell{background:#ffffff14}
+.mv{width:100%;margin-top:8px;height:44px;border-radius:14px;background:#ffffff0d;border:1.5px dashed #ffffff40;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+.mv:disabled{opacity:.45}
 .up .cost{color:#fff}
 .modal{position:absolute;inset:0;z-index:6;background:#06150fcc;display:grid;place-items:center;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .modal.hidden,.screen.hidden{display:none}
@@ -379,6 +381,7 @@ const priceMul=()=>Math.pow(.85,G.b.elves||0);
 const buildCost=k=>Math.round(TW[k].cost*priceMul());
 const upCost=t=>t.lv>=3?0:Math.round(TW[t.k].cost*[.9,1.6][t.lv-1]*priceMul());
 const sellVal=t=>Math.round(t.spent*.7);
+const moveCost=t=>t.fresh?0:10;
 const spellMul=()=>(1-save.up.spell*.08)*Math.pow(.75,G.b.magic||0);
 
 /* ---------- waves ---------- */
@@ -413,6 +416,7 @@ function spawnEnemy(s,d,pi){
 }
 function startWave(){
  if(G.state!=='build')return;
+ G.move=null;for(const t of G.towers)t.fresh=0;
  G.wave++;G.state='wave';G.spawnQ=G.next||makeWave(G.wave);G.next=null;G.spawnT=.4;
  closeSheet();banner('الموجة '+G.wave, G.wave===12?'الموجة الأخيرة':G.wave===6?'حارس قادم':'');sfx('wave');
 }
@@ -848,6 +852,8 @@ function render(dt){
  cx.setTransform(DPR*T,0,0,DPR*T,DPR*OX+sx,DPR*OY+sy);
  X=cx;
  const S=G.sel;
+ if(G.move){const p=.55+.25*Math.sin(G.t*5);X.fillStyle=`rgba(255,255,255,${(.10*p).toFixed(3)})`;X.strokeStyle=`rgba(255,207,74,${(.7*p).toFixed(3)})`;X.lineWidth=.04;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(cellFree(c,r)){rr(X,c+.1,r+.1,.8,.8,.14);X.fill();X.stroke()}
+  X.strokeStyle="#ffcf4a";X.lineWidth=.06;rr(X,G.move.c+.04,G.move.r+.04,.92,.92,.16);X.stroke()}
  if(S&&S.build){X.fillStyle='rgba(255,207,74,.35)';rr(X,S.c+.06,S.r+.06,.88,.88,.14);X.fill();X.strokeStyle='#ffcf4a';X.lineWidth=.05;X.stroke()}
  if(S&&S.t){const s=tstat(S.t);X.fillStyle='rgba(143,211,244,.14)';X.strokeStyle='rgba(60,140,190,.6)';X.lineWidth=.04;X.beginPath();X.arc(S.t.x,S.t.y,s.range,0,6.283);X.fill();X.stroke()}
  if(S&&S.preview){const t={k:S.preview,lv:1},s=tstat(t),x=S.c+.5,y=S.r+.5;X.fillStyle='rgba(143,211,244,.14)';X.strokeStyle='rgba(60,140,190,.6)';X.lineWidth=.04;X.beginPath();X.arc(x,y,s.range,0,6.283);X.fill();X.stroke()}
@@ -857,7 +863,7 @@ function render(dt){
  for(const e of G.enemies)list.push([e.y,1,e]);
  list.push([G.path.ey+.5,2,null]);
  list.sort((a,b)=>a[0]-b[0]);
- for(const [,k,o] of list){if(k===0)TDRAW[o.k](o);else if(k===1)dEnemy(o);else dTree(G.path.ex+.5,G.path.ey+.35,G.treeHit,G.t)}
+ for(const [,k,o] of list){if(k===0){if(o===G.move){X.globalAlpha=.45;TDRAW[o.k](o);X.globalAlpha=1}else TDRAW[o.k](o)}else if(k===1)dEnemy(o);else dTree(G.path.ex+.5,G.path.ey+.35,G.treeHit,G.t)}
  for(const s of G.shots){
   if(s.k==='snow'){circ(s.x,s.y,.08,'#ffffff');circ(s.x-.02,s.y-.02,.04,'#e8f6ff')}
   else if(s.k==='fire'){glow(s.x,s.y,.3,'#ffb340',.8);circ(s.x,s.y,.08,'#ffe08a')}
@@ -921,7 +927,8 @@ function renderSheet(){
   h=`<div class="sh-h"><div class="tinfo"><canvas data-tw="${t.k}" data-lv="${t.lv}"></canvas><div><b style="font-size:20px">${B.name}</b><p>مستوى ${t.lv} من 3 · ${B.desc}</p></div></div><button class="x" data-a="close" aria-label="إغلاق" style="margin-inline-start:auto">×</button></div>
   <div class="stats">${cells.map(([a,b,c])=>`<div>${a}<b>${b}</b>${c}</div>`).join('')}</div>
   ${t.k!=='frost'?`<div class="seg">${TARGETS.map(([k,n])=>`<button data-a="mode" data-k="${k}" class="${t.mode===k?'on':''}">${n}</button>`).join('')}</div>`:''}
-  <div class="acts"><button class="up" data-a="up" ${t.lv>=3||G.coins<uc?'disabled':''}>${t.lv>=3?'أعلى مستوى':`تطوير <span class="cost">${coinSvg}${uc}</span>`}</button><button class="sell" data-a="sell">بيع <span class="cost">${coinSvg}${sellVal(t)}</span></button></div>`;
+  <div class="acts"><button class="up" data-a="up" ${t.lv>=3||G.coins<uc?'disabled':''}>${t.lv>=3?'أعلى مستوى':`تطوير <span class="cost">${coinSvg}${uc}</span>`}</button><button class="sell" data-a="sell">بيع <span class="cost">${coinSvg}${sellVal(t)}</span></button></div>
+  <button class="mv" data-a="move" ${G.state!=='build'||G.coins<moveCost(t)?'disabled':''}>${G.state!=='build'?'النقل بين الموجات':`نقل البرج <span class="cost">${moveCost(t)?coinSvg+moveCost(t):'مجاني'}</span>`}</button>`;
  }
  sheet.innerHTML=h;sheet.classList.remove('hidden');paintIcons(sheet);
 }
@@ -929,10 +936,12 @@ sheet.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,s=G.sel;
  if(a==='close')closeSheet();
  else if(a==='build'){const k=b.dataset.k,c=buildCost(k);if(G.coins<c)return toast('الذهب ما يكفي');G.coins-=c;
-  const t={k,c:s.c,r:s.r,x:s.c+.5,y:s.r+.5,lv:1,cd:.2,anim:0,ang:-Math.PI/2,mode:'first',spent:c};G.towers.push(t);sfx('build');burst(t.x,t.y,12,['#ffffff','#dcecf6'],1.2);closeSheet()}
+  const t={k,c:s.c,r:s.r,x:s.c+.5,y:s.r+.5,lv:1,cd:.2,anim:0,ang:-Math.PI/2,mode:'first',spent:c,fresh:G.state==='build'?1:0};G.towers.push(t);sfx('build');burst(t.x,t.y,12,['#ffffff','#dcecf6'],1.2);closeSheet()}
  else if(a==='up'){const t=s.t,c=upCost(t);if(G.coins<c)return;G.coins-=c;t.spent+=c;t.lv++;sfx('up');burst(t.x,t.y-.3,16,['#ffcf4a','#ffffff'],1.5);renderSheet()}
  else if(a==='sell'){const t=s.t;G.coins+=sellVal(t);G.towers=G.towers.filter(o=>o!==t);sfx('sell');burst(t.x,t.y,10,['#ffcf4a'],1.2);closeSheet()}
  else if(a==='mode'){s.t.mode=b.dataset.k;renderSheet()}
+ else if(a==='move'){const t=s.t,c=moveCost(t);if(G.state!=='build')return toast('النقل بين الموجات');if(G.coins<c)return toast('الذهب ما يكفي');
+  G.move=t;closeSheet();sfx('pick');toast('اختار مكان جديد للبرج'+(c?'':' · مجاني'))}
 });
 sheet.addEventListener('pointerover',e=>{const b=e.target.closest('[data-a="build"]');if(G&&G.sel&&G.sel.build)G.sel.preview=b?b.dataset.k:null});
 
@@ -942,6 +951,10 @@ cv.addEventListener('pointerdown',e=>{
  const r=cv.getBoundingClientRect(),gx=(e.clientX-r.left-OX)/T,gy=(e.clientY-r.top-OY)/T,c=Math.floor(gx),rw=Math.floor(gy);
  if(G.aim){if(gx<0||gy<0||gx>COLS||gy>ROWS)return;castStar(gx,gy);return}
  if(G.state==='bless')return;
+ if(G.move){const m=G.move;G.move=null;
+  if(G.state==='build'&&cellFree(c,rw)){const k=moveCost(m);G.coins-=k;burst(m.x,m.y,8,['#dcecf6'],.8);m.c=c;m.r=rw;m.x=c+.5;m.y=rw+.5;sfx('build');burst(m.x,m.y,12,['#ffffff','#dcecf6'],1.2);if(k)addText(m.x,m.y-.4,'-'+k,'#ffcf4a')}
+  else toast('انلغى النقل');
+  return}
  const t=G.towers.find(o=>o.c===c&&o.r===rw);
  if(t){G.sel={t};renderSheet();sfx('pick');return}
  if(cellFree(c,rw)){G.sel={build:1,c,r:rw};renderSheet();return}
@@ -961,7 +974,7 @@ $('#bPause').addEventListener('click',()=>{if(!G||G.state==='menu'||G.state==='o
 document.addEventListener('keydown',e=>{
  if(!G||G.state==='menu')return;
  if(e.key===' '&&G.state==='build'){e.preventDefault();startWave()}
- else if(e.key==='Escape'){if(G.aim)G.aim=false;else if(G.sel)closeSheet();else if(!G.paused&&G.state!=='over'){G.paused=true;showPause()}}
+ else if(e.key==='Escape'){if(G.aim)G.aim=false;else if(G.move){G.move=null;toast('انلغى النقل')}else if(G.sel)closeSheet();else if(!G.paused&&G.state!=='over'){G.paused=true;showPause()}}
  else if(e.key==='q')castBliz();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&(G.state==='wave'||G.state==='build')&&!G.paused){G.paused=true;showPause()}});
@@ -977,7 +990,7 @@ function renderBless(){
 modal.addEventListener('click',e=>{
  const c=e.target.closest('.bcard'),b=e.target.closest('[data-a]');
  if(G&&G.state==='bless'){
-  if(c){applyBless(G.offer[+c.dataset.i]);G.state='build';modal.classList.add('hidden');return}
+  if(c){applyBless(G.offer[+c.dataset.i]);G.state='build';modal.classList.add('hidden');if(G.sel)renderSheet();return}
   if(b&&b.dataset.a==='reroll'&&G.rerolls>0){G.rerolls--;G.offer=pickBless();sfx('pick');renderBless();return}
  }
  if(!b)return;const a=b.dataset.a;
@@ -1052,6 +1065,7 @@ function showMenu(v,data){
   h=`<h2 class="h1">طريقة اللعب</h2><ul class="help">
   <li>اضغط على أي <b>مربع فاضي</b> جنب الطريق حتى تبني برج.</li>
   <li>اضغط على <b>البرج</b> حتى تطوّره (3 مستويات)، تبيعه، أو تغيّر منو يضرب أول.</li>
+  <li>تگدر <b>تنقل البرج</b> لمربع ثاني بين الموجات: مجاني إذا بعده ما حارب، و10 ذهب إذا حارب.</li>
   <li>بعد كل موجة تختار <b>بركة</b> من ثلاث، والبركات تتجمع طول الجولة.</li>
   <li><b>العاصفة</b> تجمّد كل الأعداء، و<b>النجمة</b> تضرب المكان اللي تختاره.</li>
   <li>8 فصول، كل فصل يعلّمك شي جديد. الموجة 6 بيها حارس صغير، والموجة 12 بيها <b>زعيم</b>.</li><li>خلّي الشجرة سالمة حتى تاخذ <b>3 نجوم</b> بكل فصل.</li>
